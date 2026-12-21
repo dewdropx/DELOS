@@ -1,5 +1,6 @@
+import psutil
 from typing import Optional
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException, Query
 from app.tools.system.monitor import (
     get_cpu_info,
     get_memory_info,
@@ -11,7 +12,14 @@ from app.schemas.system import (
     MemoryInfo,
     DiskInfo,
     BatteryInfo,
-    SystemOverview
+    SystemOverview,
+    ProcessInfo,
+    ProcessDetails
+)
+from app.tools.system.processes import (
+    get_processes,
+    search_processes,
+    get_process_details
 )
 
 router = APIRouter(prefix = "/system", tags = ["System"])
@@ -44,3 +52,33 @@ def system_overview():
         "disks": get_disk_info(),
         "battery": get_battery_info()
     }
+
+@router.get("/processes", response_model = list[ProcessInfo])
+def process_list(limit: int = Query(default = 50, ge = 1, le = 200)):
+    return get_processes(limit)
+
+
+@router.get("/processes/search", response_model = list[ProcessInfo])
+def process_search(
+    name: str = Query(min_length = 1),
+    limit: int = Query(default = 50, ge = 1, le = 200)
+):
+    return search_processes(name, limit)
+
+
+@router.get("/processes/{pid}", response_model = ProcessDetails)
+def process_details(pid: int):
+    try:
+        return get_process_details(pid)
+
+    except psutil.NoSuchProcess:
+        raise HTTPException(
+            status_code = 404,
+            detail = "Process not found"
+        )
+
+    except psutil.AccessDenied:
+        raise HTTPException(
+            status_code = 403,
+            detail = "Access denied to process"
+        )

@@ -39,3 +39,16 @@ class SystemOverview(BaseModel):
     memory: MemoryInfo
     disks: list[DiskInfo]
     battery: Optional[BatteryInfo]
+
+class ProcessInfo(BaseModel):
+    pid: int
+    name: Optional[str]
+    status: Optional[str]
+    username: Optional[str]
+    memory_mb: float
+    memory_percent: float
+
+
+class ProcessDetails(ProcessInfo):
+    cpu_percent: float
+    created_at: float
