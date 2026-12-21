@@ -1,9 +1,9 @@
 from fastapi import APIRouter, HTTPException
-from app.tools.applications.controller import (
+from app.tools.applications.controller import(
     get_registered_applications,
     launch_application
 )
-from app.schemas.apps import (
+from app.schemas.apps import(
     LaunchApplicationRequest,
     LaunchApplicationResponse
 )

@@ -1,13 +1,13 @@
 import psutil
 from typing import Optional
 from fastapi import APIRouter, HTTPException, Query
-from app.tools.system.monitor import (
+from app.tools.system.monitor import(
     get_cpu_info,
     get_memory_info,
     get_disk_info,
     get_battery_info
 )
-from app.schemas.system import (
+from app.schemas.system import(
     CPUInfo,
     MemoryInfo,
     DiskInfo,
@@ -16,7 +16,7 @@ from app.schemas.system import (
     ProcessInfo,
     ProcessDetails
 )
-from app.tools.system.processes import (
+from app.tools.system.processes import(
     get_processes,
     search_processes,
     get_process_details
