@@ -7,3 +7,8 @@ class LaunchApplicationResponse(BaseModel):
     application: str
     pid: int
     status: str
+
+class LaunchDiscoveredApplicationResponse(BaseModel):
+    application: str
+    status: str
+    method: str

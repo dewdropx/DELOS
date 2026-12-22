@@ -1,11 +1,13 @@
 from fastapi import APIRouter, HTTPException
 from app.tools.applications.controller import(
     get_registered_applications,
-    launch_application
+    launch_application,
+    launch_discovered_application
 )
 from app.schemas.apps import(
     LaunchApplicationRequest,
-    LaunchApplicationResponse
+    LaunchApplicationResponse,
+    LaunchDiscoveredApplicationResponse
 )
 
 router = APIRouter(prefix="/apps", tags=["Applications"])
@@ -21,6 +23,28 @@ def list_applications():
 def launch_app(request: LaunchApplicationRequest):
     try:
         return launch_application(request.application)
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code = 404,
+            detail = str(error)
+        )
+
+    except RuntimeError as error:
+        raise HTTPException(
+            status_code = 500,
+            detail = str(error)
+        )
+
+@router.post(
+    "/launch-discovered",
+    response_model = LaunchDiscoveredApplicationResponse
+)
+def launch_discovered_app(request: LaunchApplicationRequest):
+    try:
+        return launch_discovered_application(
+            request.application
+        )
 
     except ValueError as error:
         raise HTTPException(
