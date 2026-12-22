@@ -18,11 +18,30 @@ chatForm.addEventListener('submit', (event) => {
     requestAssistantResponse(message)
 })
 
-function requestAssistantResponse(message) {
-    setTimeout(() => {
-        const response = "I'm ready. Backend integration is coming next."
-        addMessage(response, "assistant")
-    }, 500)
+async function requestAssistantResponse(message) {
+    try {
+        const response = await fetch("http://127.0.0.1:8000/chat/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: message
+            })
+        })
+
+        if(!response.ok) {
+            throw new Error(`server returned ${response.status}`)
+        }
+
+        const data = await response.json()
+
+        addMessage(data.response, "assistant")
+    } catch(error) {
+        console.error("chat API error:", error)
+
+        addMessage("I couldn't connect to the backend. Please check whether the server is running.", "assistant")
+    }
 }
 
 function addMessage(content, sender) {
