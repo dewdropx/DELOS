@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DELOS</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <script src="JS/app.js" defer></script>
+</head>
+<body>
+    <main class="app-container">
+        <header class="app-header">
+            <div class="brand">
+                <div class="brand-icon">D</div>
+                <span>DELOS</span>
+            </div>
+
+            <div class="connection-status">
+                <span class="status-indicator"></span>
+                <span>Ready</span>
+            </div>
+        </header>
+
+        <section class="conversation">
+            <div class="welcome-screen">
+                <div class="welcome-icon">D</div>
+                <h1>What can I do for you?</h1>
+                <p>
+                    Your system, your tools, one conversation.
+                </p>
+            </div>
+
+            <div class="messages" id="messages"></div>
+        </section>
+
+        <footer class="composer-container">
+            <form class="message-composer" id="chat-form">
+                <textarea id="message-input" placeholder="Message DELOS..." rows="1" aria-label="Message DELOS"></textarea>
+                <div class="composer-actions">
+                    <button type="button" class="voice-button" disabled aria-label="Voice input coming soon" title="Voice functionality coming soon">
+                        <span></span>
+                    </button>
+
+                    <button type="submit" class="send-button" aria-label="Send message">↑</button>
+                </div>
+            </form>
+
+            <p class="composer-caption">
+                DELOS · Deep Engine for Learning Operations and Synthesis
+            </p>
+        </footer>
+    </main>
+</body>
+</html>
