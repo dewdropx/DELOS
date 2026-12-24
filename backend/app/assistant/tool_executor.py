@@ -42,6 +42,58 @@ def execute_tool(tool_name: str, arguments: dict) -> dict:
                 "message": f"'{tool_name}' does not accept arguments"
             }
 
+    elif tool_name == "get_processes":
+        if set(arguments.keys()) - {"limit"}:
+            return {
+                "status": "error",
+                "message": "invalid arguments for get_processes"
+            }
+
+        limit = arguments.get("limit", 50)
+
+        if type(limit) is not int or not 1 <= limit <= 200:
+            return {
+                "status": "error",
+                "message": "limit must be an integer between 1 and 200"
+            }
+
+    elif tool_name == "search_processes":
+        if set(arguments.keys()) - {"name", "limit"}:
+            return {
+                "status": "error",
+                "messasge": "invalid arguments for search_processes"
+            }
+
+        name = arguments.get("name")
+        limit = arguments.get("limit", 50)
+
+        if not isinstance(name, str) or not name.strip():
+            return {
+                "status": "error",
+                "message": "a valid process name is required"
+            }
+
+        if type(limit) is not int or not 1 <= limit <= 200:
+            return {
+                "status": "error",
+                "message": "limit must be an integer between 1 and 200"
+            }
+
+    elif tool_name == "get_process_details":
+        if set(arguments.keys()) != {"pid"}:
+            return {
+                "status": "error",
+                "message": "a valid PID is required"
+            }
+
+        pid = arguments.get("pid")
+
+        if type(pid) is not int or pid <= 0:
+            return {
+                "status": "error",
+                "message": "PID must be a positive integer"
+            }
+
     try:
         executor = TOOL_EXECUTORS[tool_name]
         result = executor(**arguments)

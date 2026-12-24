@@ -1,6 +1,9 @@
 import psutil
 
 def get_processes(limit: int | None = 50):
+    if limit is not None and limit < 1:
+        raise ValueError("limit must be greater than zero")
+
     processes = []
     total_memory = psutil.virtual_memory().total
 
@@ -39,6 +42,12 @@ def get_processes(limit: int | None = 50):
     return processes[:limit] if limit is not None else processes
 
 def search_processes(name: str, limit: int = 50):
+    if not name or not name.strip():
+        raise ValueError("process name cannot be empty")
+
+    if limit < 1:
+        raise ValueError("limit must be greater than zero")
+
     name = name.casefold()
     processes = get_processes(limit = None)
 
@@ -48,6 +57,9 @@ def search_processes(name: str, limit: int = 50):
     ][:limit]
 
 def get_process_details(pid: int):
+    if pid <= 0:
+        raise ValueError("PID must be a positive integer")
+
     process = psutil.Process(pid)
 
     with process.oneshot():

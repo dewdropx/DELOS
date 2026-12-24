@@ -6,6 +6,11 @@ from app.tools.system.monitor import(
     get_battery_info,
     get_system_overview
 )
+from app.tools.system.processes import(
+    get_processes,
+    search_processes,
+    get_process_details
+)
 
 TOOL_DEFINITIONS = [
     {
@@ -90,6 +95,64 @@ TOOL_DEFINITIONS = [
                 "additionalProperties": False
             }
         }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_processes",
+            "description": "list currently running processes, sorted by memory consumption. Can optionally limit the number of results",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "limit": {
+                        "type": "integer",
+                        "description": "maximum number of processes to return, between 1 and 200"
+                    }
+                },
+                "required": [],
+                "additionalProperties": False
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_processes",
+            "description": "search currently running processes by application or process name. Returns matching processes with their PID and memory usage",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "process name or part of a process name to search for"
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "description": "maximum number of matching processes to return, between 1 and 200"
+                    }
+                },
+                "required": ["name"],
+                "additionalProperties": False
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_process_details",
+            "description": "retrieve detailed information about a running process using its PID, including CPU usage, memory usage, username, status, and creation time",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "pid": {
+                        "type": "integer",
+                        "description": "positive process ID of the process to inspect"
+                    }
+                },
+                "required": ["pid"],
+                "additionalProperties": False
+            }
+        }
     }
 ]
 
@@ -99,5 +162,8 @@ TOOL_EXECUTORS = {
     "get_memory_info": get_memory_info,
     "get_disk_info": get_disk_info,
     "get_battery_info": get_battery_info,
-    "get_system_overview": get_system_overview
+    "get_system_overview": get_system_overview,
+    "get_processes": get_processes,
+    "search_processes": search_processes,
+    "get_process_details": get_process_details
 }
