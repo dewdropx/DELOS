@@ -54,7 +54,14 @@ function addMessage(content, sender) {
 
     const messageContent = document.createElement("div")
     messageContent.classList.add("message-content")
-    messageContent.textContent = content
+
+    if(sender === "assistant") {
+        messageContent.innerHTML = DOMPurify.sanitize(
+            marked.parse(content)
+        )
+    } else {
+        messageContent.textContent = content
+    }
 
     messageElement.appendChild(label)
     messageElement.appendChild(messageContent)

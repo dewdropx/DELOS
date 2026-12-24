@@ -446,3 +446,69 @@ body {
         font-size: 10px;
     }
 }
+
+
+/* Assistant Markdown formatting */
+
+.message.assistant .message-content {
+    line-height: 1.65;
+    overflow-x: auto;
+}
+
+.message.assistant .message-content h1,
+.message.assistant .message-content h2,
+.message.assistant .message-content h3 {
+    margin: 14px 0 10px;
+    font-weight: 600;
+}
+
+.message.assistant .message-content p {
+    margin: 8px 0;
+}
+
+.message.assistant .message-content ul,
+.message.assistant .message-content ol {
+    padding-left: 24px;
+    margin: 10px 0;
+}
+
+.message.assistant .message-content li {
+    margin: 5px 0;
+}
+
+.message.assistant .message-content table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+    margin: 14px 0;
+    font-size: 14px;
+}
+
+.message.assistant .message-content th,
+.message.assistant .message-content td {
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.message.assistant .message-content th {
+    font-weight: 600;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.message.assistant .message-content td:first-child,
+.message.assistant .message-content th:first-child {
+    width: 150px;
+    white-space: nowrap;
+}
+
+.message.assistant .message-content strong {
+    font-weight: 700;
+}
+
+.message.assistant .message-content code {
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: rgba(128, 128, 128, 0.2);
+}

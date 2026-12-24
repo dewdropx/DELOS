@@ -1,7 +1,16 @@
 import json
+import logging
 from app.LLM.groq_provider import GroqProvider
 from app.assistant.tool_registry import TOOL_DEFINITIONS
 from app.assistant.tool_executor import execute_tool
+from groq import(
+    BadRequestError,
+    RateLimitError,
+    APIConnectionError,
+    APIStatusError
+)
+
+logger = logging.getLogger(__name__)
 
 async def run_assistant(messages: list[dict]) -> str:
     provider = GroqProvider()
@@ -9,10 +18,43 @@ async def run_assistant(messages: list[dict]) -> str:
     max_rounds = 5
 
     for _ in range(max_rounds):
-        completion = await provider.generate_completion(
-            messages = conversation,
-            tools = TOOL_DEFINITIONS
-        )
+        try:
+            completion = await provider.generate_completion(
+                messages = conversation,
+                tools = TOOL_DEFINITIONS
+            )
+
+        except BadRequestError as error:
+            logger.exception("groq rejected the completion request")
+
+            return (
+                "DELOS encountered an issue while generating a response. "
+                "The AI provider rejected the request. Please try again."
+            )
+
+        except RateLimitError:
+            logger.exception("groq API rate limit exceeded")
+
+            return (
+                "DELOS is temporarily unable to process your request "
+                "because the AI provider's rate limit was reached."
+            )
+
+        except APIConnectionError:
+            logger.exception("could not connect to groq")
+
+            return (
+                "DELOS couldn't connect to its AI provider. "
+                "Please check your internet connection."
+            )
+
+        except APIStatusError:
+            logger.exception("groq API returned an unsuccessful status")
+
+            return (
+                "DELOS encountered an error with its AI provider. "
+                "Please try again later."
+            )
 
         tool_calls = completion["tool_calls"]
 

@@ -29,6 +29,19 @@ def execute_tool(tool_name: str, arguments: dict) -> dict:
                 "message": "invalid arguments for launch application"
             }
 
+    elif tool_name in {
+        "get_cpu_info",
+        "get_memory_info",
+        "get_disk_info",
+        "get_battery_info",
+        "get_system_overview"
+    }:
+        if arguments:
+            return {
+                "status": "error",
+                "message": f"'{tool_name}' does not accept arguments"
+            }
+
     try:
         executor = TOOL_EXECUTORS[tool_name]
         result = executor(**arguments)

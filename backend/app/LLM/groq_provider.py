@@ -28,6 +28,7 @@ class GroqProvider(BaseLLMProvider):
         if tools:
             request_params["tools"] = tools
             request_params["tool_choice"] = "auto"
+            request_params["parallel_tool_calls"] = False
 
         completion = await self.client.chat.completions.create(
             **request_params

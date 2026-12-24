@@ -71,3 +71,11 @@ def get_battery_info():
         "plugged_in": battery.power_plugged,
         "seconds_left": time_remaining
     }
+
+def get_system_overview():
+    return {
+        "cpu": get_cpu_info(),
+        "memory": get_memory_info(),
+        "disks": get_disk_info(),
+        "battery": get_battery_info()
+    }

@@ -1,6 +1,5 @@
 from fastapi import APIRouter
 from app.schemas.chat import ChatRequest, ChatResponse
-from app.LLM.groq_provider import GroqProvider
 from app.assistant.prompts import SYSTEM_PROMPT
 from app.assistant.orchestrator import run_assistant
 
