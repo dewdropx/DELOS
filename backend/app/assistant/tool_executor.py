@@ -61,7 +61,7 @@ def execute_tool(tool_name: str, arguments: dict) -> dict:
         if set(arguments.keys()) - {"name", "limit"}:
             return {
                 "status": "error",
-                "messasge": "invalid arguments for search_processes"
+                "message": "invalid arguments for search_processes"
             }
 
         name = arguments.get("name")
@@ -92,6 +92,31 @@ def execute_tool(tool_name: str, arguments: dict) -> dict:
             return {
                 "status": "error",
                 "message": "PID must be a positive integer"
+            }
+
+    elif tool_name == "prepare_process_termination":
+        if set(arguments.keys()) != {"pid", "expected_create_time"}:
+            return {
+                "status": "error",
+                "message": "PID and expected creation timestamp are required"
+            }
+
+        pid = arguments.get("pid")
+        expected_create_time = arguments.get("expected_create_time")
+
+        if type(pid) is not int or pid <= 0:
+            return {
+                "status": "error",
+                "message": "PID must be a positive integer"
+            }
+
+        if(
+            type(expected_create_time) not in (int, float)
+            or expected_create_time <= 0
+        ):
+            return {
+                "status": "error",
+                "message": "a valid process creation timestamp is required"
             }
 
     try:

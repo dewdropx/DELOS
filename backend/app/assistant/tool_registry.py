@@ -1,4 +1,5 @@
 from app.tools.applications.controller import launch_discovered_application
+from app.assistant.action_manager import prepare_process_termination
 from app.tools.system.monitor import(
     get_cpu_info,
     get_memory_info,
@@ -153,6 +154,33 @@ TOOL_DEFINITIONS = [
                 "additionalProperties": False
             }
         }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "prepare_process_termination",
+            "description": (
+                "prepare a process termination request for explicit user confirmation. "
+                "this function DOES NOT terminate the process. first inspect the process "
+                "using get_process_details, then provide its PID and exact created_at "
+                "timestamp. the user must separately confirm the action"
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "pid": {
+                        "type": "integer",
+                        "description": "PID of the process to terminate"
+                    },
+                    "expected_create_time": {
+                        "type": "number",
+                        "description": "exact created_at timestamp returned by get_process_details"
+                    }
+                },
+                "required": ["pid", "expected_create_time"],
+                "additionalProperties": False
+            }
+        }
     }
 ]
 
@@ -165,5 +193,6 @@ TOOL_EXECUTORS = {
     "get_system_overview": get_system_overview,
     "get_processes": get_processes,
     "search_processes": search_processes,
-    "get_process_details": get_process_details
+    "get_process_details": get_process_details,
+    "prepare_process_termination": prepare_process_termination
 }

@@ -20,5 +20,9 @@ async def chat(request: ChatRequest):
         }
     ]
 
-    response = await run_assistant(messages)
-    return ChatResponse(response = response)
+    result = await run_assistant(messages)
+    
+    return ChatResponse(
+        response = result["response"],
+        pending_action = result["pending_action"]
+    )

@@ -12,9 +12,10 @@ from groq import(
 
 logger = logging.getLogger(__name__)
 
-async def run_assistant(messages: list[dict]) -> str:
+async def run_assistant(messages: list[dict]) -> dict:
     provider = GroqProvider()
     conversation = messages.copy()
+    pending_action = None
     max_rounds = 5
 
     for _ in range(max_rounds):
@@ -59,7 +60,10 @@ async def run_assistant(messages: list[dict]) -> str:
         tool_calls = completion["tool_calls"]
 
         if not tool_calls:
-            return completion["content"] or "I couldn't generate a response."
+            return {
+                "response": completion["content"] or "I couldn't generate a response.",
+                "pending_action": pending_action
+            }
 
         conversation.append({
             "role": "assistant",
@@ -84,6 +88,13 @@ async def run_assistant(messages: list[dict]) -> str:
                 arguments = call["arguments"]
             )
 
+            if(
+                result.get("status") == "success"
+                and isinstance(result.get("message"), dict)
+                and result["message"].get("status") == "pending_confirmation"
+            ):
+                pending_action = result["message"]["pending_action"]
+
             conversation.append({
                 "role": "tool",
                 "tool_call_id": call["id"],
@@ -91,4 +102,10 @@ async def run_assistant(messages: list[dict]) -> str:
                 "content": json.dumps(result, ensure_ascii = False)
             })
 
-    return "I reached the maximum number of tool execution rounds. Please try a simpler request."
+    return {
+        "response": (
+            "I reached the maximum number of tool execution rounds. "
+            "Please try a simpler request."
+        ),
+        "pending_action": pending_action
+    }

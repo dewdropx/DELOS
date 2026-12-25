@@ -52,3 +52,12 @@ class ProcessInfo(BaseModel):
 class ProcessDetails(ProcessInfo):
     cpu_percent: float
     created_at: float
+
+class ProcessActionResponse(BaseModel):
+    pid: int
+    name: str
+    status: str
+    message: str
+
+class ProcessActionConfirmation(BaseModel):
+    token: str

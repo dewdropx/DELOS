@@ -1,6 +1,8 @@
 import psutil
 from typing import Optional
 from fastapi import APIRouter, HTTPException, Query
+from app.schemas.system import ProcessActionConfirmation, ProcessActionResponse
+from app.assistant.action_manager import confirm_process_termination, cancel_pending_action
 from app.tools.system.monitor import(
     get_cpu_info,
     get_memory_info,
@@ -82,3 +84,53 @@ def process_details(pid: int):
             status_code = 403,
             detail = "Access denied to process"
         )
+
+@router.post("/processes/confirm", response_model = ProcessActionResponse)
+def confirm_process_action(request: ProcessActionConfirmation):
+    try:
+        return confirm_process_termination(request.token)
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code = 400,
+            detail = str(error)
+        )
+
+    except psutil.NoSuchProcess:
+        raise HTTPException(
+            status_code = 404,
+            detail = "the target process no longer exists"
+        )
+
+    except psutil.AccessDenied:
+        raise HTTPException(
+            status_code = 403,
+            detail = "access denied. the process could not be terminated"
+        )
+
+    except PermissionError as error:
+        raise HTTPException(
+            status_code = 403,
+            detail = str(error)
+        )
+
+    except psutil.TimeoutExpired:
+        raise HTTPException(
+            status_code = 408,
+            detail = "the process did not terminate within the allowed time"
+        )
+
+@router.post("/processes/cancel")
+def cancel_process_action(request: ProcessActionConfirmation):
+    cancelled = cancel_pending_action(request.token)
+
+    if not cancelled:
+        raise HTTPException(
+            status_code = 404,
+            detail = "confirmation request not found or already expired"
+        )
+
+    return {
+        "status": "cancelled",
+        "message": "process termination request cancelled"
+    }

@@ -512,3 +512,34 @@ body {
     border-radius: 4px;
     background: rgba(128, 128, 128, 0.2);
 }
+
+.confirmation-box {
+    margin-top: 14px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.confirmation-box p {
+    width: 100%;
+    margin: 0;
+}
+
+.confirm-action-button,
+.cancel-action-button {
+    padding: 9px 14px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font: inherit;
+}
+
+.confirm-action-button:disabled,
+.cancel-action-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
