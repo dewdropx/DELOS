@@ -28,34 +28,46 @@ async def run_assistant(messages: list[dict]) -> dict:
         except BadRequestError as error:
             logger.exception("groq rejected the completion request")
 
-            return (
-                "DELOS encountered an issue while generating a response. "
-                "The AI provider rejected the request. Please try again."
-            )
+            return {
+                "response": (
+                    "DELOS encountered an issue while generating a response. "
+                    "The AI provider rejected the request. Please try again."
+                ),
+                "pending_action": None
+            }
 
         except RateLimitError:
             logger.exception("groq API rate limit exceeded")
 
-            return (
-                "DELOS is temporarily unable to process your request "
-                "because the AI provider's rate limit was reached."
-            )
+            return {
+                "response": (
+                    "DELOS is temporarily unable to process your request "
+                    "because the AI provider's rate limit was reached."
+                ),
+                "pending_action": None
+            }
 
         except APIConnectionError:
             logger.exception("could not connect to groq")
 
-            return (
-                "DELOS couldn't connect to its AI provider. "
-                "Please check your internet connection."
-            )
+            return {
+                "response": (
+                    "DELOS couldn't connect to its AI provider. "
+                    "Please check your internet connection."
+                ),
+                "pending_action": None
+            }
 
         except APIStatusError:
             logger.exception("groq API returned an unsuccessful status")
 
-            return (
-                "DELOS encountered an error with its AI provider. "
-                "Please try again later."
-            )
+            return {
+                "response": (
+                    "DELOS encountered an error with its AI provider. "
+                    "Please try again later."
+                ),
+                "pending_action": None
+            }
 
         tool_calls = completion["tool_calls"]
 

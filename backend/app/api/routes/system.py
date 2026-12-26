@@ -2,7 +2,7 @@ import psutil
 from typing import Optional
 from fastapi import APIRouter, HTTPException, Query
 from app.schemas.system import ProcessActionConfirmation, ProcessActionResponse
-from app.assistant.action_manager import confirm_process_termination, cancel_pending_action
+from app.assistant.action_manager import confirm_process_action, cancel_pending_action
 from app.tools.system.monitor import(
     get_cpu_info,
     get_memory_info,
@@ -86,9 +86,9 @@ def process_details(pid: int):
         )
 
 @router.post("/processes/confirm", response_model = ProcessActionResponse)
-def confirm_process_action(request: ProcessActionConfirmation):
+def confirm_process_operation(request: ProcessActionConfirmation):
     try:
-        return confirm_process_termination(request.token)
+        return confirm_process_action(request.token)
 
     except ValueError as error:
         raise HTTPException(
@@ -132,5 +132,5 @@ def cancel_process_action(request: ProcessActionConfirmation):
 
     return {
         "status": "cancelled",
-        "message": "process termination request cancelled"
+        "message": "process operation request cancelled"
     }

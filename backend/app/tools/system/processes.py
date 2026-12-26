@@ -106,7 +106,7 @@ def _validate_process_target(pid: int, expected_create_time: float):
     process_name = process.name().casefold()
 
     if pid <= 4 or process_name in PROTECTED_PROCESS_NAMES:
-        raise PermissionError(f"termination of protected process '{process_name}' is blocked")
+        raise PermissionError(f"modification of protected process '{process_name}' is blocked")
 
     protected_pids = {psutil.Process().pid}
     current_process = psutil.Process()
@@ -122,7 +122,7 @@ def _validate_process_target(pid: int, expected_create_time: float):
             break
 
     if pid in protected_pids:
-        raise PermissionError("termination of DELOS or one of its parent processes is blocked")
+        raise PermissionError("modification of DELOS or one of its parent processes is blocked")
 
     return process
 
@@ -151,4 +151,42 @@ def terminate_process(pid: int, expected_create_time: float):
         "name": process_name,
         "status": "terminated",
         "message": "process terminated successfully"
+    }
+
+def suspend_process(pid: int, expected_create_time: float):
+    process = _validate_process_target(pid, expected_create_time)
+    process_name = process.name()
+
+    if not process.is_running():
+        raise psutil.NoSuchProcess(pid)
+
+    if process.status() == psutil.STATUS_STOPPED:
+        raise ValueError(f"process '{process_name}' is already suspended")
+
+    process.suspend()
+
+    return {
+        "pid": pid,
+        "name": process_name,
+        "status": "suspended",
+        "message": "process suspended successfully"
+    }
+
+def resume_process(pid: int, expected_create_time: float):
+    process = _validate_process_target(pid, expected_create_time)
+    process_name = process.name()
+
+    if not process.is_running():
+        raise psutil.NoSuchProcess(pid)
+
+    if process.status() != psutil.STATUS_STOPPED:
+        raise ValueError(f"process '{process_name}' is not suspended")
+
+    process.resume()
+
+    return {
+        "pid": pid,
+        "name": process_name,
+        "status": "resumed",
+        "message": "process resumeed successfully"
     }

@@ -69,7 +69,16 @@ function addMessage(content, sender, pendingAction = null) {
         confirmationBox.classList.add("confirmation-box")
 
         const details = document.createElement("p")
-        details.textContent = `Terminate '${pendingAction.name}' (PID: ${pendingAction.pid})?`
+        
+        const actionLabels = {
+            terminate_process: "Terminate",
+            suspend_process: "Suspend",
+            resume_process: "Resume"
+        }
+
+        const actionLabel = actionLabels[pendingAction.action] || "Perform action"
+
+        details.textContent = `${actionLabel} '${pendingAction.name}' (PID: ${pendingAction.pid})?`
 
         const confirmButton = document.createElement("button")
         confirmButton.textContent = "Confirm"
@@ -83,7 +92,7 @@ function addMessage(content, sender, pendingAction = null) {
             confirmButton.disabled = true
             cancelButton.disabled = true
 
-            await confirmProcessTermination(
+            await confirmProcessAction(
                 pendingAction.token,
                 confirmButton,
                 cancelButton
@@ -112,7 +121,7 @@ function addMessage(content, sender, pendingAction = null) {
                     throw new Error("could not cancel the request")
                 }
 
-                details.textContent = "Termination request cancelled."
+                details.textContent = "Process operation request cancelled."
                 confirmButton.remove()
                 cancelButton.remove()
             } catch(error) {
@@ -151,7 +160,7 @@ messageInput.addEventListener('input', () => {
     messageInput.style.height = Math.min(messageInput.scrollHeight, 140) + "px"
 })
 
-async function confirmProcessTermination(
+async function confirmProcessAction(
     token,
     confirmButton,
     cancelButton
@@ -171,22 +180,30 @@ async function confirmProcessTermination(
         const data = await response.json()
 
         if(!response.ok) {
-            throw new Error(data.detail || "Termination failed.")
+            throw new Error(data.detail || "Process operation failed.")
         }
 
+        const actionLabels = {
+            terminated: "terminated",
+            suspended: "suspended",
+            resumed: "resumed"
+        }
+
+        const resultLabel = actionLabels[data.status] || "updated"
+
         addMessage(
-            `Process ${data.name} (PID: ${data.pid}) was terminated successfully.`,
+            `Process ${data.name} (PID: ${data.pid}) was ${resultLabel} successfully.`,
             "assistant"
         )
 
         confirmButton.closest(".confirmation-box").remove()
     } catch(error) {
-        console.error("process termination error:", error)
+        console.error("process action error:", error)
 
         const confirmationBox = confirmButton.closest(".confirmation-box")
         const details = confirmationBox.querySelector("p")
 
-        details.textContent = `Termination failed: ${error.message}`
+        details.textContent = `Operation failed: ${error.message}`
 
         confirmButton.remove()
         cancelButton.remove()
